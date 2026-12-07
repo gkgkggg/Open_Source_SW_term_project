@@ -1,1 +1,15 @@
-# Open_Source_SW_term_project
+# Group 65 · sw-term-project
+
+오픈소스 SW 텀프로젝트를 **팀원별 개별 개발** 방식으로 진행하기 위한 저장소입니다.
+각 팀원은 자신의 학번·이름 폴더에서 독립적인 프로젝트를 관리합니다.
+
+저장소: [gkgkggg/sw-term-project](https://github.com/gkgkggg/sw-term-project)
+
+| 팀원 폴더 | 프로젝트 | 설명 |
+|---|---|---|
+| [202439690_심영진](202439690_심영진/README.md) | PhotoSketch | OpenCV를 활용한 사진 스케치 변환 도구. 연필·펜화·카툰, 강도 조절, 비교, PNG 저장, CLI 제공 |
+| [202439700_심동진] |   |   |
+
+다른 팀원은 자신의 폴더와 소개 행을 추가합니다. 최종 코드는 `main`에 반영하고,
+각자 실제 개발 커밋과 Pull Request 기록을 남깁니다. 제출 마감 이후에는 수정하지 않습니다.
+팀원 명단과 제출 마감은 사이버캠퍼스의 Group 65 공지를 따릅니다.
