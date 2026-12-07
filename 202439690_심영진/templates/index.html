@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhotoSketch · 사진을 그림으로</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/">PhotoSketch<span>사진을 그림으로</span></a><span class="local">내 컴퓨터에서 처리</span></header>
+  <main>
+    <div class="heading"><h1>사진에 다른 표정을.</h1><p>선을 고르고, 질감을 조절하고, 나만의 그림으로 저장하세요.</p></div>
+    <div class="workspace">
+      <aside class="controls" aria-label="변환 설정">
+        <h2>사진</h2>
+        <label class="file-button" for="image-input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>사진 선택</label>
+        <input id="image-input" type="file" accept="image/jpeg,image/png,image/webp,image/bmp">
+        <p class="file-name" id="file-name">샘플 사진을 불러오는 중</p>
+        <p class="file-help">JPG · PNG · WebP · BMP / 최대 20MB</p>
+        <button class="text-button" id="sample-button" type="button">오리 샘플로 시작하기</button>
+        <fieldset><legend>드로잉 스타일</legend>
+          <label class="style-option"><input type="radio" name="style" value="pencil" checked><span><strong>연필 스케치</strong><small>부드러운 명암과 섬세한 선</small></span></label>
+          <label class="style-option"><input type="radio" name="style" value="ink"><span><strong>펜화</strong><small>흑백 대비가 또렷한 윤곽선</small></span></label>
+          <label class="style-option"><input type="radio" name="style" value="cartoon"><span><strong>카툰</strong><small>단순한 색면과 짙은 외곽선</small></span></label>
+        </fieldset>
+        <div class="range-row"><label for="strength">선 강도</label><output id="strength-value" for="strength">50</output></div>
+        <input id="strength" type="range" min="0" max="100" value="50"><div class="range-ends"><span>부드럽게</span><span>선명하게</span></div>
+        <div class="range-row texture-row"><label for="texture">질감</label><output id="texture-value" for="texture">50</output></div>
+        <input id="texture" type="range" min="0" max="100" value="50"><div class="range-ends"><span>촘촘하게</span><span>넓게</span></div>
+        <button class="primary" id="convert-button" type="button" disabled>그림으로 변환</button>
+        <button class="reset" id="reset-button" type="button">기본 설정으로</button>
+        <p class="privacy">외부 서버로 사진을 보내지 않습니다.<br>이 브라우저와 로컬 프로그램에서만 처리합니다.</p>
+      </aside>
+      <section class="preview" aria-label="변환 결과">
+        <div class="preview-toolbar"><div><h2 id="preview-title">연필 스케치</h2><p id="metadata">사진을 준비하고 있습니다.</p></div><button id="download-button" class="download" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>PNG 저장</button></div>
+        <div class="canvas-wrap"><div class="canvas" id="canvas" aria-busy="false">
+          <p id="empty">사진을 선택하면 여기에 표시됩니다.</p>
+          <img id="original" src="{{ url_for('sample') }}" alt="선택한 원본 사진" hidden>
+          <img id="result" src="{{ url_for('sample') }}" alt="변환된 드로잉 결과" hidden>
+          <div id="divider" hidden><span>↔</span></div>
+          <div class="image-label original-label" hidden>원본</div><div class="image-label result-label" hidden>변환 결과</div>
+        </div></div>
+        <div class="comparison"><label for="comparison">원본과 비교</label><input id="comparison" type="range" min="0" max="100" value="50" disabled><output id="comparison-value" for="comparison">50%</output></div>
+        <p class="status" id="status" role="status" aria-live="polite">샘플 사진을 준비하고 있습니다.</p>
+        <p class="error" id="error" role="alert" hidden></p>
+        <p class="preview-note">비교 막대를 움직여 같은 위치의 원본과 결과를 확인하세요. 저장되는 파일에는 변환 결과만 담깁니다.</p>
+      </section>
+    </div>
+    <footer>Group 65 · gkgkggg <span>OpenCV로 만든 로컬 사진 도구</span></footer>
+  </main>
+</body>
+</html>
