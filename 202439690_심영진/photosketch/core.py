@@ -48,11 +48,14 @@ def transform(image: np.ndarray, settings: Settings) -> np.ndarray:
     """Return a new BGR uint8 image; the caller's original stays intact."""
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
     if settings.style == "pencil":
+        # Remove fine sensor noise while retaining the boundaries of objects.
+        smooth_gray = cv2.bilateralFilter(gray, 5, 25, 25)
         kernel = 7 + 2 * round(settings.texture / 5)
-        blurred = cv2.GaussianBlur(255 - gray, (kernel, kernel), 0)
-        sketch = cv2.divide(gray, np.maximum(255 - blurred, 1), scale=256)
-        # Gamma darkens intermediate pencil strokes while preserving white paper.
-        sketch = np.uint8(255 * (sketch / 255.0) ** (1 + settings.strength / 35))
+        blurred = cv2.GaussianBlur(255 - smooth_gray, (kernel, kernel), 0)
+        sketch = cv2.divide(smooth_gray, np.maximum(255 - blurred, 1), scale=256)
+        # A stronger gamma curve makes faint strokes clearer on white paper.
+        gamma = 1.2 + settings.strength / 18
+        sketch = np.uint8(np.rint(255 * (sketch / 255.0) ** gamma))
         return cv2.cvtColor(sketch, cv2.COLOR_GRAY2BGR)
     block = 9 + 2 * round(settings.texture / 10)
     edges = cv2.adaptiveThreshold(
@@ -61,9 +64,23 @@ def transform(image: np.ndarray, settings: Settings) -> np.ndarray:
     if settings.style == "ink":
         return cv2.cvtColor(edges, cv2.COLOR_GRAY2BGR)
     smooth = cv2.bilateralFilter(image, 9, 40 + settings.texture, 40 + settings.texture)
+    # Lift shadows and modestly increase saturation before simplifying colors.
+    hsv = cv2.cvtColor(smooth, cv2.COLOR_BGR2HSV)
+    brightness_lut = np.uint8(np.rint(255 * (np.arange(256) / 255.0) ** 0.88))
+    hsv[:, :, 2] = cv2.LUT(hsv[:, :, 2], brightness_lut)
+    hsv[:, :, 1] = np.uint8(np.clip(np.rint(hsv[:, :, 1] * 1.08), 0, 255))
+    bright = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
     step = 12 + settings.texture // 5
-    colors = np.uint8((smooth.astype(np.uint16) // step) * step)
-    return cv2.bitwise_and(colors, colors, mask=edges)
+    # Round to the nearest color level; flooring every channel darkened photos.
+    colors = np.uint8(np.clip(((bright.astype(np.uint16) + step // 2) // step) * step, 0, 255))
+    smooth_gray = cv2.cvtColor(smooth, cv2.COLOR_BGR2GRAY)
+    edges = cv2.adaptiveThreshold(
+        smooth_gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+        cv2.THRESH_BINARY, block, 18 - settings.strength * 0.14)
+    # Shade outlines instead of replacing their pixels with solid black.
+    line_brightness = 0.70 - settings.strength * 0.0046
+    shade = line_brightness + (1 - line_brightness) * (edges[:, :, None] / 255.0)
+    return np.uint8(np.rint(colors * shade))
 
 
 def encode_png(image: np.ndarray) -> bytes:
